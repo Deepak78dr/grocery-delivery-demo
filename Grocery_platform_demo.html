@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>White-Label Grocery & Vegetable Delivery Platform — Interactive Demo</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #0f172a; }
+    .phone-frame {
+      max-width: 400px;
+      margin: 0 auto;
+      border: 10px solid #0f172a;
+      border-radius: 36px;
+      background: #ffffff;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+    }
+    .phone-notch {
+      width: 120px;
+      height: 20px;
+      background: #0f172a;
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+      margin: 0 auto;
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-slate-900 text-white sticky top-0 z-40 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center font-bold text-slate-950 text-lg">G</div>
+        <div>
+          <div class="font-bold text-sm sm:text-base leading-tight flex items-center gap-2">
+            <span id="brandTitleDisplay">FreshBasket White-Label</span>
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Interactive Pitch Demo</span>
+          </div>
+          <p class="text-xs text-slate-400">Flutter Apps (Customer, Store, Rider) + PHP/Laravel Admin Panel</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-1" id="mainNav">
+        <button data-tab="customer" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-emerald-500 text-slate-950 whitespace-nowrap">Customer App</button>
+        <button data-tab="store" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap">Store Manager</button>
+        <button data-tab="delivery" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap">Delivery Boy</button>
+        <button data-tab="admin" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap">Admin Panel (PHP)</button>
+        <button data-tab="pitch" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap">Tech & Pitch Specs</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm flex items-center gap-2.5 max-w-sm">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastMsg">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== 1. CUSTOMER APP (FLUTTER) ==================== -->
+    <section id="view-customer" class="tab-view">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Phone Preview -->
+        <div class="lg:col-span-5">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="p-4 space-y-4 max-h-[760px] overflow-y-auto hide-scrollbar">
+              <!-- Top App Bar -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[11px] text-slate-500 font-medium flex items-center gap-1">
+                    <i data-lucide="map-pin" class="w-3 h-3 text-emerald-600"></i>
+                    <span id="lblDeliverTo">Delivering to</span>
+                  </div>
+                  <select id="storeSelector" class="text-sm font-bold text-slate-900 bg-transparent focus:outline-none cursor-pointer">
+                    <option value="Koramangala Hub">Koramangala Hub (15 min)</option>
+                    <option value="Indiranagar Fresh">Indiranagar Fresh (20 min)</option>
+                    <option value="HSR Express">HSR Express (18 min)</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <select id="langSelector" class="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-slate-50 font-medium">
+                    <option value="en">EN</option>
+                    <option value="hi">HI</option>
+                    <option value="es">ES</option>
+                  </select>
+                  <button id="openChatBtn" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 relative" title="Live Customer-Store Chat">
+                    <i data-lucide="message-circle" class="w-4 h-4 text-slate-700"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Search + Quick Actions (Photo & Barcode) -->
+              <div class="flex gap-2">
+                <div class="flex-1 relative">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                  <input id="customerSearch" type="text" placeholder="Search vegetables, milk, rice..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <button id="orderByPhotoBtn" class="px-2.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1 hover:bg-amber-100" title="Order by Photo">
+                  <i data-lucide="camera" class="w-4 h-4"></i>
+                </button>
+                <button id="barcodeBtn" class="px-2.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-semibold flex items-center gap-1 hover:bg-indigo-100" title="Scan Barcode">
+                  <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <!-- Trending Searches -->
+              <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar text-[11px]">
+                <span class="text-slate-400 shrink-0">Trending:</span>
+                <button class="trend-chip px-2 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 shrink-0">Tomatoes</button>
+                <button class="trend-chip px-2 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 shrink-0">A2 Milk</button>
+                <button class="trend-chip px-2 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 shrink-0">Basmati</button>
+                <button class="trend-chip px-2 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 shrink-0">Avocado</button>
+              </div>
+
+              <!-- Promo & Membership Banner -->
+              <div class="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider font-bold bg-white/20 px-2 py-0.5 rounded-full">FRESH20 • 20% OFF</span>
+                  <div class="font-bold text-sm mt-1">FreshPlus Membership</div>
+                  <p class="text-[11px] text-emerald-100">Free instant delivery + 2x reward points</p>
+                </div>
+                <button id="toggleMembershipBtn" class="px-3 py-1.5 rounded-xl bg-white text-emerald-700 text-xs font-bold shrink-0 hover:bg-emerald-50">
+                  Activate
+                </button>
+              </div>
+
+              <!-- Categories -->
+              <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1" id="categoryTabs">
+                <button data-cat="All" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white shrink-0">All</button>
+                <button data-cat="Vegetables" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 shrink-0">Vegetables</button>
+                <button data-cat="Fruits" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 shrink-0">Fruits</button>
+                <button data-cat="Dairy" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 shrink-0">Dairy</button>
+                <button data-cat="Staples" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 shrink-0">Staples</button>
+              </div>
+
+              <!-- Product Grid -->
+              <div id="productGrid" class="grid grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Cart, Checkout, Wallet, Live Tracking & Chat -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Cart & Checkout Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-bold text-base flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-600"></i>
+                Customer Cart & Checkout Simulation
+              </h2>
+              <span id="cartCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">0 items</span>
+            </div>
+
+            <div id="cartItemsList" class="space-y-2.5 mb-4 max-h-52 overflow-y-auto"></div>
+
+            <!-- Delivery Slot & Coupon & Wallet -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 pt-3 border-t border-slate-100">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Delivery Schedule</label>
+                <select id="deliverySlotSelect" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50">
+                  <option value="Instant (15-20 mins)">Instant (15-20 mins)</option>
+                  <option value="Scheduled: Today 6:00 PM - 8:00 PM">Scheduled: Today 6:00 PM - 8:00 PM</option>
+                  <option value="Advance: Tomorrow 7:00 AM - 9:00 AM">Advance: Tomorrow 7:00 AM - 9:00 AM</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Gateway</label>
+                <select id="paymentGatewaySelect" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50">
+                  <option value="Razorpay">Razorpay (UPI / Cards)</option>
+                  <option value="Stripe">Stripe</option>
+                  <option value="PayPal">PayPal</option>
+                  <option value="Paystack">Paystack</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 mb-4">
+              <input id="couponInput" type="text" placeholder="Coupon (try FRESH20)" class="flex-1 min-w-[140px] text-xs border border-slate-200 rounded-xl px-3 py-2" />
+              <button id="applyCouponBtn" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Apply</button>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
+                <input id="useWalletCheck" type="checkbox" class="rounded text-emerald-600" />
+                Use Wallet (₹<span id="walletBalanceDisplay">120</span>)
+              </label>
+            </div>
+
+            <!-- Totals -->
+            <div class="bg-slate-50 rounded-xl p-3.5 space-y-1.5 text-xs mb-4">
+              <div class="flex justify-between text-slate-600"><span>Item Subtotal</span><span id="subTotalVal">₹0</span></div>
+              <div class="flex justify-between text-slate-600"><span>Category-wise Tax (GST)</span><span id="taxVal">₹0</span></div>
+              <div class="flex justify-between text-slate-600"><span>Area-wise Delivery Charge</span><span id="deliveryFeeVal">₹25</span></div>
+              <div class="flex justify-between text-emerald-700 font-medium"><span>Coupon / Wallet Discount</span><span id="discountVal">-₹0</span></div>
+              <div class="flex justify-between font-bold text-sm text-slate-900 pt-2 border-t border-slate-200">
+                <span>Total Payable</span><span id="grandTotalVal">₹0</span>
+              </div>
+            </div>
+
+            <button id="placeOrderBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+              Place Order (Sends to Store & Rider Apps)
+            </button>
+          </div>
+
+          <!-- Live Order Tracking + Customer-Store Chat -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <h3 class="font-bold text-sm mb-3 flex items-center gap-2">
+                <i data-lucide="navigation" class="w-4 h-4 text-emerald-600"></i>
+                Live Order Tracking
+              </h3>
+              <div id="liveTrackingBox" class="text-xs text-slate-600 space-y-2"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col">
+              <h3 class="font-bold text-sm mb-3 flex items-center gap-2">
+                <i data-lucide="messages-square" class="w-4 h-4 text-emerald-600"></i>
+                Live Customer–Store Chat
+              </h3>
+              <div id="customerChatFeed" class="flex-1 space-y-2 max-h-36 overflow-y-auto mb-3 text-xs bg-slate-50 p-2.5 rounded-xl"></div>
+              <div class="flex gap-2">
+                <input id="customerChatInput" type="text" placeholder="Message store manager..." class="flex-1 text-xs border border-slate-200 rounded-lg px-2.5 py-1.5" />
+                <button id="customerChatSend" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. STORE MANAGER APP (FLUTTER) ==================== -->
+    <section id="view-store" class="tab-view hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="p-4 space-y-4 max-h-[740px] overflow-y-auto hide-scrollbar">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-semibold text-emerald-600 uppercase">Store Manager App</span>
+                  <h2 class="font-bold text-base">Koramangala Hub</h2>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Store Open</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                  <div class="text-lg font-bold text-slate-900" id="storeOrderCount">0</div>
+                  <div class="text-[11px] text-slate-500">Active Orders</div>
+                </div>
+                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                  <div class="text-lg font-bold text-emerald-600" id="storeRevenueStat">₹0</div>
+                  <div class="text-[11px] text-slate-500">Today Sales</div>
+                </div>
+                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                  <div class="text-lg font-bold text-indigo-600">4.9★</div>
+                  <div class="text-[11px] text-slate-500">Store Rating</div>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Incoming Orders Queue</h3>
+                <div id="storeOrdersList" class="space-y-3"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Store-wise Inventory & Pricing -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="font-bold text-base mb-1">Store-Wise Inventory & Pricing Control</h3>
+            <p class="text-xs text-slate-500 mb-4">Toggle stock availability or adjust store-level prices—changes reflect immediately in the Customer App.</p>
+            <div id="storeInventoryTable" class="divide-y divide-slate-100 text-sm"></div>
+          </div>
+
+          <!-- Store Chat Reply -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="font-bold text-sm mb-3">Respond to Customer Chat</h3>
+            <div id="storeChatFeed" class="space-y-2 max-h-40 overflow-y-auto mb-3 text-xs bg-slate-50 p-3 rounded-xl"></div>
+            <div class="flex gap-2">
+              <input id="storeChatInput" type="text" placeholder="Reply as Store Manager..." class="flex-1 text-xs border border-slate-200 rounded-lg px-3 py-2" />
+              <button id="storeChatSend" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Reply</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. DELIVERY BOY APP (FLUTTER) ==================== -->
+    <section id="view-delivery" class="tab-view hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="p-4 space-y-4 max-h-[740px] overflow-y-auto hide-scrollbar">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-semibold text-indigo-600 uppercase">Delivery Partner App</span>
+                  <h2 class="font-bold text-base">Rahul Sharma</h2>
+                  <span class="text-[11px] text-emerald-700 font-medium flex items-center gap-1">
+                    <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> ID Verified • KA-01-DL-9842
+                  </span>
+                </div>
+                <button id="riderDutyToggle" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold">Online</button>
+              </div>
+
+              <!-- Incentive Tracker -->
+              <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-3.5">
+                <div class="flex justify-between text-xs font-semibold text-indigo-900 mb-1.5">
+                  <span>Daily Bonus Target</span>
+                  <span id="riderTripProgress">4 / 10 Trips (₹250 Bonus)</span>
+                </div>
+                <div class="w-full h-2 bg-indigo-200 rounded-full overflow-hidden">
+                  <div id="riderProgressBar" class="h-full bg-indigo-600 transition-all" style="width: 40%"></div>
+                </div>
+              </div>
+
+              <!-- Assigned Deliveries -->
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Assigned & Available Deliveries</h3>
+                <div id="riderOrdersList" class="space-y-3"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="font-bold text-base mb-3">Rider Earnings, Incentives & Cash-in-Hand</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-xs text-slate-500">Today's Earnings</div>
+                <div class="text-xl font-bold text-slate-900 mt-1" id="riderEarningsStat">₹420</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-xs text-slate-500">Incentives Earned</div>
+                <div class="text-xl font-bold text-emerald-600 mt-1">₹150</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-xs text-slate-500">Live GPS Status</div>
+                <div class="text-sm font-bold text-indigo-600 mt-2 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span> Broadcasting (Google Maps)
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600">Delivery partners complete ID verification during onboarding, receive instant push alerts via Firebase FCM, and confirm handoff using customer OTP.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ADMIN & STORE WEB PANEL (PHP / LARAVEL) ==================== -->
+    <section id="view-admin" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500">Total Platform GMV</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1" id="adminGmvStat">₹1,48,250</div>
+          <span class="text-[11px] text-emerald-600 font-semibold">+18.4% vs last week</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500">Active Stores / Warehouses</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1">3 / 3</div>
+          <span class="text-[11px] text-slate-500">Multi-zone coverage active</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500">Total Orders</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1" id="adminOrderCount">342</div>
+          <span class="text-[11px] text-indigo-600 font-semibold">Live synced</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500">Pending Store Payouts</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1">₹34,900</div>
+          <span class="text-[11px] text-amber-600 font-semibold">Auto-settlement Friday</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chart -->
+        <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-base mb-3">Reports & Revenue by Category</h3>
+          <div class="relative h-72">
+            <canvas id="adminRevenueChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Role-Based Sub-Admin Permissions -->
+        <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-base mb-1">Role-Based Sub-Admin Permissions</h3>
+          <p class="text-xs text-slate-500 mb-3">Configure granular access for Operations, Finance, and Catalog Managers.</p>
+          <div class="space-y-2.5 text-xs" id="rbacMatrix"></div>
+        </div>
+      </div>
+
+      <!-- Integrations Status -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-base mb-3">Pre-Configured Integrations (PHP Backend + Flutter Apps)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900">Firebase OTP & FCM</div>
+            <div class="text-emerald-600 font-medium mt-1">● Connected</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900">MSG91 / Twilio SMS</div>
+            <div class="text-emerald-600 font-medium mt-1">● Connected</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900">Razorpay / Stripe / PayPal</div>
+            <div class="text-emerald-600 font-medium mt-1">● Active Gateways</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900">Google Maps / Mapbox</div>
+            <div class="text-emerald-600 font-medium mt-1">● Live Geofencing</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900">AWS / DigitalOcean</div>
+            <div class="text-emerald-600 font-medium mt-1">● Cloud Ready</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. PITCH & TECH SPECS ==================== -->
+    <section id="view-pitch" class="tab-view hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Pitch Builder & Requirement Checklist</h2>
+            <p class="text-sm text-slate-500">Customize your brand name and commercial terms below, then copy a ready-to-send pitch.</p>
+          </div>
+          <button id="copyPitchBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center gap-2">
+            <i data-lucide="copy" class="w-4 h-4"></i> Copy Pitch Summary
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Your Brand / Product Name</label>
+            <input id="pitchBrandInput" type="text" value="FreshBasket White-Label" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pricing & License Model</label>
+            <input id="pitchPriceInput" type="text" value="One-time License (Full Source Code)" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Support & Customization</label>
+            <input id="pitchSupportInput" type="text" value="6 Months Free Support + White-Label Setup" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h3 class="font-bold text-slate-900 mb-2">Package & Technology Stack</h3>
+            <ul class="space-y-1.5 text-slate-700 text-xs">
+              <li>✅ <strong>Customer App:</strong> Flutter (Android & iOS)</li>
+              <li>✅ <strong>Store Manager App:</strong> Flutter (Android & iOS)</li>
+              <li>✅ <strong>Delivery Boy App:</strong> Flutter (Android & iOS)</li>
+              <li>✅ <strong>Admin & Store Web Panel:</strong> PHP / Laravel + MySQL</li>
+              <li>✅ <strong>Deliverables:</strong> Full Source Code, SQL Schema & Setup Docs</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h3 class="font-bold text-slate-900 mb-2">Must-Have Features Covered in Demo</h3>
+            <ul class="space-y-1.5 text-slate-700 text-xs">
+              <li>◆ Multi-store / warehouse & centralised master catalog</li>
+              <li>◆ Membership plans, rewards, wallet, referral & coupons</li>
+              <li>◆ Category-wise tax, area-wise delivery & scheduled orders</li>
+              <li>◆ Live order tracking, rider ID verification & incentives</li>
+              <li>◆ Order by Photo, Barcode scan, Live Chat & Multilingual</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Order by Photo Modal -->
+  <div id="photoModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Order by Photo</h3>
+        <button id="closePhotoModal" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center bg-slate-50">
+        <i data-lucide="file-image" class="w-10 h-10 text-amber-500 mx-auto mb-2"></i>
+        <p class="text-xs text-slate-600">Simulate uploading a handwritten grocery list photo. Items are parsed and added to cart.</p>
+      </div>
+      <button id="simulatePhotoUpload" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm">
+        Simulate List Upload (+3 Items)
+      </button>
+    </div>
+  </div>
+
+  <!-- Barcode Scanner Modal -->
+  <div id="barcodeModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Barcode Scanner</h3>
+        <button id="closeBarcodeModal" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="bg-slate-900 text-emerald-400 rounded-xl p-6 text-center font-mono text-xs space-y-2">
+        <i data-lucide="scan-barcode" class="w-10 h-10 mx-auto"></i>
+        <div>SKU: 8901058000123</div>
+        <div class="text-white font-sans font-semibold">Organic Basmati Rice (1kg) — ₹145</div>
+      </div>
+      <button id="simulateBarcodeScan" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">
+        Scan & Add to Cart
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ---------- STATE ----------
+    const state = {
+      activeTab: 'customer',
+      lang: 'en',
+      selectedStore: 'Koramangala Hub',
+      selectedCategory: 'All',
+      searchQuery: '',
+      membershipActive: false,
+      couponApplied: false,
+      walletBalance: 120,
+      riderOnline: true,
+      riderTrips: 4,
+      riderEarnings: 420,
+      products: [
+        { id: 1, name: 'Farm Fresh Tomatoes', cat: 'Vegetables', emoji: '🍅', spotlight: true, taxRate: 0.00, inStock: true, variants: [{ label: '500g', price: 28 }, { label: '1kg', price: 52 }] },
+        { id: 2, name: 'Baby Spinach Pack', cat: 'Vegetables', emoji: '🥬', spotlight: false, taxRate: 0.00, inStock: true, variants: [{ label: '250g', price: 35 }, { label: '500g', price: 65 }] },
+        { id: 3, name: 'Hass Avocado', cat: 'Fruits', emoji: '🥑', spotlight: true, taxRate: 0.05, inStock: true, variants: [{ label: '1 pc', price: 110 }, { label: '2 pcs', price: 205 }] },
+        { id: 4, name: 'A2 Gir Cow Milk', cat: 'Dairy', emoji: '🥛', spotlight: true, taxRate: 0.05, inStock: true, variants: [{ label: '500ml', price: 48 }, { label: '1L', price: 92 }] },
+        { id: 5, name: 'Organic Basmati Rice', cat: 'Staples', emoji: '🌾', spotlight: false, taxRate: 0.05, inStock: true, variants: [{ label: '1kg', price: 145 }, { label: '5kg', price: 690 }] },
+        { id: 6, name: 'Red Shimla Apples', cat: 'Fruits', emoji: '🍎', spotlight: false, taxRate: 0.00, inStock: true, variants: [{ label: '500g', price: 95 }, { label: '1kg', price: 180 }] }
+      ],
+      selectedVariants: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+      cart: [
+        { productId: 1, variantIdx: 0, qty: 2 },
+        { productId: 4, variantIdx: 1, qty: 1 }
+      ],
+      orders: [
+        { id: 'ORD-1042', customer: 'Ananya R.', store: 'Koramangala Hub', total: 245, slot: 'Instant (15-20 mins)', gateway: 'Razorpay', status: 'Packed', otp: '4821', itemsCount: 3 }
+      ],
+      chatMessages: [
+        { sender: 'Store', text: 'Hi! Fresh organic tomatoes just arrived at Koramangala Hub.' }
+      ],
+      rbac: [
+        { role: 'Operations Manager', orders: true, catalog: true, payouts: false, settings: false },
+        { role: 'Catalog & Tax Admin', orders: false, catalog: true, payouts: false, settings: true },
+        { role: 'Finance & Payouts', orders: true, catalog: false, payouts: true, settings: false }
+      ]
+    };
+
+    const i18n = {
+      en: { deliverTo: 'Delivering to' },
+      hi: { deliverTo: 'डिलीवरी स्थान' },
+      es: { deliverTo: 'Entregar en' }
+    };
+
+    // ---------- HELPERS ----------
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-emerald-500 text-slate-950 whitespace-nowrap'
+          : 'nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap';
+      });
+      if (tab === 'admin') renderAdminChart();
+    }
+
+    // ---------- RENDERING ----------
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const filtered = state.products.filter(p => {
+        const catMatch = state.selectedCategory === 'All' || p.cat === state.selectedCategory;
+        const qMatch = p.name.toLowerCase().includes(state.searchQuery.toLowerCase());
+        return catMatch && qMatch;
+      });
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-2 text-center py-6 text-xs text-slate-400">No matching products found.</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(p => {
+        const vIdx = state.selectedVariants[p.id] || 0;
+        const v = p.variants[vIdx];
+        return `
+          <div class="border border-slate-200 rounded-2xl p-3 flex flex-col justify-between bg-white ${!p.inStock ? 'opacity-50' : ''}">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-2xl">${p.emoji}</span>
+                ${p.spotlight ? '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Spotlight</span>' : ''}
+              </div>
+              <div class="font-bold text-xs text-slate-900 leading-snug mb-1.5">${p.name}</div>
+              <select data-pid="${p.id}" class="variant-select w-full text-[11px] border border-slate-200 rounded-lg px-2 py-1 mb-2 bg-slate-50">
+                ${p.variants.map((vr, idx) => `<option value="${idx}" ${idx === vIdx ? 'selected' : ''}>${vr.label} — ₹${vr.price}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-bold text-xs text-slate-900">₹${v.price}</span>
+              <button data-pid="${p.id}" ${!p.inStock ? 'disabled' : ''} class="add-cart-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ${p.inStock ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-200 text-slate-500'}">
+                ${p.inStock ? '+ Add' : 'Out'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cartItemsList');
+      let subtotal = 0, tax = 0, totalQty = 0;
+      if (!state.cart.length) {
+        list.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">Your cart is empty. Add items from the mobile preview.</div>';
+      } else {
+        list.innerHTML = state.cart.map((item, idx) => {
+          const p = state.products.find(x => x.id === item.productId);
+          const v = p.variants[item.variantIdx];
+          const lineTotal = v.price * item.qty;
+          subtotal += lineTotal;
+          tax += Math.round(lineTotal * p.taxRate);
+          totalQty += item.qty;
+          return `
+            <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl text-xs">
+              <div>
+                <div class="font-semibold text-slate-900">${p.emoji} ${p.name} (${v.label})</div>
+                <div class="text-[11px] text-slate-500">₹${v.price} × ${item.qty}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button data-cidx="${idx}" data-delta="-1" class="qty-btn w-6 h-6 rounded-lg bg-white border border-slate-200 font-bold">-</button>
+                <span class="font-bold">${item.qty}</span>
+                <button data-cidx="${idx}" data-delta="1" class="qty-btn w-6 h-6 rounded-lg bg-white border border-slate-200 font-bold">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      const deliveryFee = state.cart.length ? (state.membershipActive ? 0 : 25) : 0;
+      const couponDisc = state.couponApplied ? Math.round(subtotal * 0.2) : 0;
+      const walletDisc = document.getElementById('useWalletCheck').checked ? Math.min(state.walletBalance, subtotal) : 0;
+      const totalDiscount = couponDisc + walletDisc;
+      const grandTotal = Math.max(0, subtotal + tax + deliveryFee - totalDiscount);
+
+      document.getElementById('cartCountBadge').textContent = `${totalQty} items`;
+      document.getElementById('subTotalVal').textContent = `₹${subtotal}`;
+      document.getElementById('taxVal').textContent = `₹${tax}`;
+      document.getElementById('deliveryFeeVal').textContent = state.membershipActive ? 'FREE (Plus)' : `₹${deliveryFee}`;
+      document.getElementById('discountVal').textContent = `-₹${totalDiscount}`;
+      document.getElementById('grandTotalVal').textContent = `₹${grandTotal}`;
+      return { subtotal, tax, deliveryFee, grandTotal, totalQty };
+    }
+
+    function renderOrdersAndTracking() {
+      const latest = state.orders[0];
+      const trackBox = document.getElementById('liveTrackingBox');
+      if (latest) {
+        trackBox.innerHTML = `
+          <div class="flex justify-between font-bold text-slate-900">
+            <span>${latest.id} (${latest.store})</span>
+            <span class="text-emerald-600">${latest.status}</span>
+          </div>
+          <div class="text-[11px] text-slate-500">${latest.slot} • Paid via ${latest.gateway} • ₹${latest.total}</div>
+          <div class="text-[11px] font-medium text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-lg">Delivery OTP: ${latest.otp}</div>
+        `;
+      }
+
+      // Store orders
+      const storeList = document.getElementById('storeOrdersList');
+      document.getElementById('storeOrderCount').textContent = state.orders.length;
+      const salesSum = state.orders.reduce((s, o) => s + o.total, 0);
+      document.getElementById('storeRevenueStat').textContent = `₹${salesSum}`;
+      storeList.innerHTML = state.orders.map(o => `
+        <div class="border border-slate-200 rounded-xl p-3 text-xs space-y-2">
+          <div class="flex justify-between font-bold">
+            <span>${o.id} • ${o.customer}</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px]">${o.status}</span>
+          </div>
+          <div class="text-slate-500">${o.itemsCount} items • ₹${o.total} • ${o.slot}</div>
+          <div class="flex gap-1.5">
+            <button data-oid="${o.id}" data-next="Accepted" class="store-status-btn flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">Accept</button>
+            <button data-oid="${o.id}" data-next="Ready for Pickup" class="store-status-btn flex-1 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-semibold">Pack & Ready</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Rider orders
+      const riderList = document.getElementById('riderOrdersList');
+      riderList.innerHTML = state.orders.map(o => `
+        <div class="border border-slate-200 rounded-xl p-3 text-xs space-y-2">
+          <div class="flex justify-between font-bold">
+            <span>${o.id} • ${o.store}</span>
+            <span class="text-indigo-600">${o.status}</span>
+          </div>
+          <div class="text-slate-500">Drop to: ${o.customer} • OTP: ${o.otp}</div>
+          <div class="flex gap-1.5">
+            <button data-oid="${o.id}" data-next="Out for Delivery" class="rider-status-btn flex-1 py-1.5 rounded-lg bg-indigo-100 text-indigo-800 font-semibold">Pick Up</button>
+            <button data-oid="${o.id}" data-next="Delivered" class="rider-status-btn flex-1 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Verify OTP & Deliver</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStoreInventory() {
+      const box = document.getElementById('storeInventoryTable');
+      box.innerHTML = state.products.map(p => `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-semibold text-slate-900 text-xs">${p.emoji} ${p.name}</div>
+            <div class="text-[11px] text-slate-500">${p.cat} • Tax ${(p.taxRate * 100).toFixed(0)}%</div>
+          </div>
+          <button data-pid="${p.id}" class="stock-toggle-btn px-3 py-1 rounded-lg text-xs font-semibold ${p.inStock ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+            ${p.inStock ? 'In Stock' : 'Out of Stock'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderChat() {
+      const html = state.chatMessages.map(m => `
+        <div class="p-2 rounded-lg ${m.sender === 'Customer' ? 'bg-emerald-100 text-emerald-950 ml-4' : 'bg-white border border-slate-200 mr-4'}">
+          <span class="font-bold">${m.sender}:</span> ${m.text}
+        </div>
+      `).join('');
+      document.getElementById('customerChatFeed').innerHTML = html;
+      document.getElementById('storeChatFeed').innerHTML = html;
+    }
+
+    function renderRbac() {
+      const box = document.getElementById('rbacMatrix');
+      box.innerHTML = state.rbac.map((r, idx) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <span class="font-bold text-slate-800">${r.role}</span>
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-1"><input type="checkbox" ${r.orders ? 'checked' : ''} data-ridx="${idx}" data-perm="orders" class="rbac-check"> Orders</label>
+            <label class="flex items-center gap-1"><input type="checkbox" ${r.catalog ? 'checked' : ''} data-ridx="${idx}" data-perm="catalog" class="rbac-check"> Catalog</label>
+            <label class="flex items-center gap-1"><input type="checkbox" ${r.payouts ? 'checked' : ''} data-ridx="${idx}" data-perm="payouts" class="rbac-check"> Payouts</label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    let adminChartInstance = null;
+    function renderAdminChart() {
+      const ctx = document.getElementById('adminRevenueChart');
+      if (!ctx) return;
+      if (adminChartInstance) adminChartInstance.destroy();
+      adminChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Vegetables', 'Fruits', 'Dairy & Eggs', 'Staples', 'Beverages'],
+          datasets: [{
+            label: 'Weekly GMV (₹)',
+            data: [48500, 36200, 29400, 22150, 12000],
+            backgroundColor: ['#10b981', '#14b8a6', '#6366f1', '#f59e0b', '#64748b'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    // ---------- EVENT LISTENERS ----------
+    document.getElementById('mainNav').addEventListener('click', e => {
+      const btn = e.target.closest('.nav-btn');
+      if (btn) switchTab(btn.dataset.tab);
+    });
+
+    document.getElementById('langSelector').addEventListener('change', e => {
+      state.lang = e.target.value;
+      document.getElementById('lblDeliverTo').textContent = i18n[state.lang].deliverTo;
+      showToast(`Language switched to ${state.lang.toUpperCase()}`);
+    });
+
+    document.getElementById('storeSelector').addEventListener('change', e => {
+      state.selectedStore = e.target.value;
+      showToast(`Switched store to ${state.selectedStore}`);
+    });
+
+    document.getElementById('customerSearch').addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    document.querySelectorAll('.trend-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.searchQuery = btn.textContent;
+        document.getElementById('customerSearch').value = btn.textContent;
+        renderProducts();
+      });
+    });
+
+    document.getElementById('categoryTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.cat-btn');
+      if (!btn) return;
+      state.selectedCategory = btn.dataset.cat;
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        b.className = b === btn
+          ? 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white shrink-0'
+          : 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 shrink-0';
+      });
+      renderProducts();
+    });
+
+    document.getElementById('productGrid').addEventListener('change', e => {
+      if (e.target.classList.contains('variant-select')) {
+        const pid = Number(e.target.dataset.pid);
+        state.selectedVariants[pid] = Number(e.target.value);
+        renderProducts();
+      }
+    });
+
+    document.getElementById('productGrid').addEventListener('click', e => {
+      const btn = e.target.closest('.add-cart-btn');
+      if (!btn) return;
+      const pid = Number(btn.dataset.pid);
+      const vIdx = state.selectedVariants[pid] || 0;
+      const existing = state.cart.find(c => c.productId === pid && c.variantIdx === vIdx);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ productId: pid, variantIdx: vIdx, qty: 1 });
+      renderCart();
+      showToast('Item added to cart');
+    });
+
+    document.getElementById('cartItemsList').addEventListener('click', e => {
+      const btn = e.target.closest('.qty-btn');
+      if (!btn) return;
+      const idx = Number(btn.dataset.cidx);
+      const delta = Number(btn.dataset.delta);
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      renderCart();
+    });
+
+    document.getElementById('toggleMembershipBtn').addEventListener('click', () => {
+      state.membershipActive = !state.membershipActive;
+      document.getElementById('toggleMembershipBtn').textContent = state.membershipActive ? 'Active ✓' : 'Activate';
+      renderCart();
+      showToast(state.membershipActive ? 'FreshPlus Membership activated: Free delivery!' : 'FreshPlus Membership deactivated');
+    });
+
+    document.getElementById('applyCouponBtn').addEventListener('click', () => {
+      const code = document.getElementById('couponInput').value.trim().toUpperCase();
+      if (code === 'FRESH20') {
+        state.couponApplied = true;
+        renderCart();
+        showToast('Coupon FRESH20 applied (20% off)');
+      } else {
+        showToast('Try coupon code FRESH20');
+      }
+    });
+
+    document.getElementById('useWalletCheck').addEventListener('change', renderCart);
+
+    document.getElementById('placeOrderBtn').addEventListener('click', () => {
+      const summary = renderCart();
+      if (!state.cart.length) return showToast('Add at least one item to place an order');
+      const newOrder = {
+        id: `ORD-${1043 + state.orders.length}`,
+        customer: 'Demo Customer',
+        store: state.selectedStore,
+        total: summary.grandTotal,
+        slot: document.getElementById('deliverySlotSelect').value,
+        gateway: document.getElementById('paymentGatewaySelect').value,
+        status: 'Pending Store Acceptance',
+        otp: String(Math.floor(1000 + Math.random() * 9000)),
+        itemsCount: summary.totalQty
+      };
+      state.orders.unshift(newOrder);
+      state.cart = [];
+      state.couponApplied = false;
+      renderCart();
+      renderOrdersAndTracking();
+      showToast(`Order ${newOrder.id} placed! Check Store Manager & Delivery Boy tabs.`);
+    });
+
+    // Photo & Barcode Modals
+    document.getElementById('orderByPhotoBtn').addEventListener('click', () => {
+      document.getElementById('photoModal').classList.remove('hidden');
+      document.getElementById('photoModal').classList.add('flex');
+    });
+    document.getElementById('closePhotoModal').addEventListener('click', () => {
+      document.getElementById('photoModal').classList.add('hidden');
+      document.getElementById('photoModal').classList.remove('flex');
+    });
+    document.getElementById('simulatePhotoUpload').addEventListener('click', () => {
+      [1, 2, 6].forEach(pid => {
+        const ex = state.cart.find(c => c.productId === pid);
+        if (ex) ex.qty += 1; else state.cart.push({ productId: pid, variantIdx: 0, qty: 1 });
+      });
+      renderCart();
+      document.getElementById('photoModal').classList.add('hidden');
+      document.getElementById('photoModal').classList.remove('flex');
+      showToast('Parsed 3 items from photo list into cart');
+    });
+
+    document.getElementById('barcodeBtn').addEventListener('click', () => {
+      document.getElementById('barcodeModal').classList.remove('hidden');
+      document.getElementById('barcodeModal').classList.add('flex');
+    });
+    document.getElementById('closeBarcodeModal').addEventListener('click', () => {
+      document.getElementById('barcodeModal').classList.add('hidden');
+      document.getElementById('barcodeModal').classList.remove('flex');
+    });
+    document.getElementById('simulateBarcodeScan').addEventListener('click', () => {
+      const ex = state.cart.find(c => c.productId === 5);
+      if (ex) ex.qty += 1; else state.cart.push({ productId: 5, variantIdx: 0, qty: 1 });
+      renderCart();
+      document.getElementById('barcodeModal').classList.add('hidden');
+      document.getElementById('barcodeModal').classList.remove('flex');
+      showToast('Scanned Organic Basmati Rice added to cart');
+    });
+
+    // Store & Rider Actions
+    document.getElementById('storeOrdersList').addEventListener('click', e => {
+      const btn = e.target.closest('.store-status-btn');
+      if (!btn) return;
+      const ord = state.orders.find(o => o.id === btn.dataset.oid);
+      if (ord) {
+        ord.status = btn.dataset.next;
+        renderOrdersAndTracking();
+        showToast(`${ord.id} marked as ${ord.status}`);
+      }
+    });
+
+    document.getElementById('riderOrdersList').addEventListener('click', e => {
+      const btn = e.target.closest('.rider-status-btn');
+      if (!btn) return;
+      const ord = state.orders.find(o => o.id === btn.dataset.oid);
+      if (ord) {
+        ord.status = btn.dataset.next;
+        if (btn.dataset.next === 'Delivered') {
+          state.riderTrips = Math.min(10, state.riderTrips + 1);
+          state.riderEarnings += 45;
+          document.getElementById('riderTripProgress').textContent = `${state.riderTrips} / 10 Trips (₹250 Bonus)`;
+          document.getElementById('riderProgressBar').style.width = `${state.riderTrips * 10}%`;
+          document.getElementById('riderEarningsStat').textContent = `₹${state.riderEarnings}`;
+        }
+        renderOrdersAndTracking();
+        showToast(`${ord.id} updated to ${ord.status}`);
+      }
+    });
+
+    document.getElementById('riderDutyToggle').addEventListener('click', e => {
+      state.riderOnline = !state.riderOnline;
+      e.target.textContent = state.riderOnline ? 'Online' : 'Offline';
+      e.target.className = state.riderOnline
+        ? 'px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold'
+        : 'px-3 py-1.5 rounded-full bg-slate-400 text-white text-xs font-bold';
+    });
+
+    document.getElementById('storeInventoryTable').addEventListener('click', e => {
+      const btn = e.target.closest('.stock-toggle-btn');
+      if (!btn) return;
+      const p = state.products.find(x => x.id === Number(btn.dataset.pid));
+      p.inStock = !p.inStock;
+      renderStoreInventory();
+      renderProducts();
+      showToast(`${p.name} is now ${p.inStock ? 'In Stock' : 'Out of Stock'}`);
+    });
+
+    // Chat
+    document.getElementById('customerChatSend').addEventListener('click', () => {
+      const inp = document.getElementById('customerChatInput');
+      if (!inp.value.trim()) return;
+      state.chatMessages.push({ sender: 'Customer', text: inp.value.trim() });
+      inp.value = '';
+      renderChat();
+    });
+    document.getElementById('storeChatSend').addEventListener('click', () => {
+      const inp = document.getElementById('storeChatInput');
+      if (!inp.value.trim()) return;
+      state.chatMessages.push({ sender: 'Store', text: inp.value.trim() });
+      inp.value = '';
+      renderChat();
+    });
+    document.getElementById('openChatBtn').addEventListener('click', () => {
+      document.getElementById('customerChatInput').focus();
+    });
+
+    // Pitch Builder
+    document.getElementById('pitchBrandInput').addEventListener('input', e => {
+      document.getElementById('brandTitleDisplay').textContent = e.target.value || 'FreshBasket White-Label';
+    });
+    document.getElementById('copyPitchBtn').addEventListener('click', () => {
+      const text = `Solution: ${document.getElementById('pitchBrandInput').value}\nStack: Flutter (Customer, Store, Delivery Apps) + PHP/Laravel Admin Panel + MySQL\nPricing & License: ${document.getElementById('pitchPriceInput').value}\nSupport: ${document.getElementById('pitchSupportInput').value}\nIncludes: Full Source Code, Database Schema, Installation Docs & Multi-Store/Zone Features.`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast('Pitch summary copied to clipboard!'));
+      } else {
+        showToast('Pitch summary ready');
+      }
+    });
+
+    // Init
+    renderProducts();
+    renderCart();
+    renderOrdersAndTracking();
+    renderStoreInventory();
+    renderChat();
+    renderRbac();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
