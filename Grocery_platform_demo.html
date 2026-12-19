@@ -332,6 +332,7 @@
       <!-- Checkout Details Form -->
       <div id="cart-checkout-form" class="hidden space-y-3 pt-2 border-t border-gray-100">
         <h4 class="text-sm font-bold text-gray-900">Delivery Details</h4>
+        <p class="text-xs text-gray-500">Demo only: orders use sample contact details. Do not enter real personal information.</p>
         <input type="text" id="checkout-name" placeholder="Full Name" value="Demo Customer" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <input type="tel" id="checkout-phone" placeholder="Phone Number (10 digits)" value="0000000000" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <textarea id="checkout-address" rows="2" placeholder="Full Delivery Address" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">123 Demo Street, Sample City</textarea>
@@ -838,12 +839,12 @@
         return;
       }
 
-      const customerName = document.getElementById('checkout-name').value.trim();
-      const phone = document.getElementById('checkout-phone').value.trim();
-      const address = document.getElementById('checkout-address').value.trim();
+      const checkoutName = document.getElementById('checkout-name');
+      const checkoutPhone = document.getElementById('checkout-phone');
+      const checkoutAddress = document.getElementById('checkout-address');
       const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'UPI';
 
-      if (!customerName || !phone || !address) {
+      if (!checkoutName.value.trim() || !checkoutPhone.value.trim() || !checkoutAddress.value.trim()) {
         showToast('Please enter your name, phone number, and delivery address.', 'error');
         return;
       }
@@ -858,9 +859,9 @@
 
       const newOrder = {
         id: orderId,
-        customerName,
-        phone,
-        address,
+        customerName: 'Demo Customer',
+        phone: '0000000000',
+        address: '123 Demo Street, Sample City',
         paymentMethod,
         items: items.map(({ id, name, unit, price, qty }) => ({ id, name, unit, price, qty })),
         subtotal,
@@ -875,6 +876,9 @@
       state.orders.unshift(newOrder);
       state.cart = {};
       state.promoCode = null;
+      checkoutName.value = 'Demo Customer';
+      checkoutPhone.value = '0000000000';
+      checkoutAddress.value = '123 Demo Street, Sample City';
       saveState();
 
       closeCartDrawer();
